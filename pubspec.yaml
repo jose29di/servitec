@@ -1,0 +1,90 @@
+name: servitec
+description: Herramienta empresarial para tecnicos de campo - Inspecciones e Informes Tecnicos
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+
+  # --- State Management ---
+  flutter_riverpod: ^3.3.2
+  riverpod_annotation: ^4.0.3
+
+  # --- Local Database (SQLite ORM) ---
+  drift: ^2.34.0
+  sqlite3_flutter_libs: ^0.6.0+eol
+
+  # --- HTTP Client (Turso Remote DB + Email API) ---
+  dio: ^5.8.0
+
+  # --- Secure Storage ---
+  flutter_secure_storage: ^10.3.1
+
+  # --- PDF Generation ---
+  pdf: ^3.13.0
+  printing: ^5.15.0
+
+  # --- Image Handling ---
+  image_picker: ^1.2.0
+  flutter_image_compress: ^2.4.0
+
+  # --- Permissions ---
+  permission_handler: ^12.0.3
+
+  # --- Signature Pad ---
+  signature: ^6.3.0
+
+  # --- Sharing ---
+  share_plus: ^13.2.0
+
+  # --- Connectivity ---
+  connectivity_plus: ^7.2.0
+
+  # --- File Paths ---
+  path_provider: ^2.1.0
+
+  # --- JSON Serialization ---
+  json_annotation: ^4.9.0
+  freezed_annotation: ^3.1.0
+
+  # --- Utilities ---
+  uuid: ^4.5.0
+  intl: ^0.20.3
+  crypto: ^3.0.0
+  path: ^1.9.0
+  url_launcher: ^6.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.0
+
+  # --- Code Generation ---
+  build_runner: ^2.4.0
+  drift_dev: ^2.34.0
+  riverpod_generator: ^4.0.4
+  riverpod_lint: ^3.1.4
+  json_serializable: ^6.8.0
+  freezed: ^3.2.6-dev.1
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/icons/
+    - database/migrations/
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icons/icons.png"
+  min_sdk_android: 21
+  adaptive_icon_background: "#0D2840"
+  adaptive_icon_foreground: "assets/icons/icons.png"
