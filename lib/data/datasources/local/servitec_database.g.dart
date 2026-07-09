@@ -8235,6 +8235,21 @@ class $DatosEmpresaConfiguracionTable extends DatosEmpresaConfiguracion
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _validarDocumentosMeta = const VerificationMeta(
+    'validarDocumentos',
+  );
+  @override
+  late final GeneratedColumn<bool> validarDocumentos = GeneratedColumn<bool>(
+    'validar_documentos',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("validar_documentos" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   static const VerificationMeta _footerActivoMeta = const VerificationMeta(
     'footerActivo',
   );
@@ -8300,6 +8315,7 @@ class $DatosEmpresaConfiguracionTable extends DatosEmpresaConfiguracion
     footerTexto,
     footerImagenPath,
     textoSuave,
+    validarDocumentos,
     footerActivo,
     isSynced,
     updatedAt,
@@ -8490,6 +8506,15 @@ class $DatosEmpresaConfiguracionTable extends DatosEmpresaConfiguracion
         textoSuave.isAcceptableOrUnknown(data['texto_suave']!, _textoSuaveMeta),
       );
     }
+    if (data.containsKey('validar_documentos')) {
+      context.handle(
+        _validarDocumentosMeta,
+        validarDocumentos.isAcceptableOrUnknown(
+          data['validar_documentos']!,
+          _validarDocumentosMeta,
+        ),
+      );
+    }
     if (data.containsKey('footer_activo')) {
       context.handle(
         _footerActivoMeta,
@@ -8607,6 +8632,10 @@ class $DatosEmpresaConfiguracionTable extends DatosEmpresaConfiguracion
         DriftSqlType.bool,
         data['${effectivePrefix}texto_suave'],
       )!,
+      validarDocumentos: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}validar_documentos'],
+      )!,
       footerActivo: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}footer_activo'],
@@ -8651,6 +8680,7 @@ class DatoEmpresaConfiguracion extends DataClass
   final String? footerTexto;
   final String? footerImagenPath;
   final bool textoSuave;
+  final bool validarDocumentos;
   final bool footerActivo;
   final bool isSynced;
   final String updatedAt;
@@ -8676,6 +8706,7 @@ class DatoEmpresaConfiguracion extends DataClass
     this.footerTexto,
     this.footerImagenPath,
     required this.textoSuave,
+    required this.validarDocumentos,
     required this.footerActivo,
     required this.isSynced,
     required this.updatedAt,
@@ -8736,6 +8767,7 @@ class DatoEmpresaConfiguracion extends DataClass
       map['footer_imagen_path'] = Variable<String>(footerImagenPath);
     }
     map['texto_suave'] = Variable<bool>(textoSuave);
+    map['validar_documentos'] = Variable<bool>(validarDocumentos);
     map['footer_activo'] = Variable<bool>(footerActivo);
     map['is_synced'] = Variable<bool>(isSynced);
     map['updated_at'] = Variable<String>(updatedAt);
@@ -8797,6 +8829,7 @@ class DatoEmpresaConfiguracion extends DataClass
           ? const Value.absent()
           : Value(footerImagenPath),
       textoSuave: Value(textoSuave),
+      validarDocumentos: Value(validarDocumentos),
       footerActivo: Value(footerActivo),
       isSynced: Value(isSynced),
       updatedAt: Value(updatedAt),
@@ -8842,6 +8875,7 @@ class DatoEmpresaConfiguracion extends DataClass
       footerTexto: serializer.fromJson<String?>(json['footerTexto']),
       footerImagenPath: serializer.fromJson<String?>(json['footerImagenPath']),
       textoSuave: serializer.fromJson<bool>(json['textoSuave']),
+      validarDocumentos: serializer.fromJson<bool>(json['validarDocumentos']),
       footerActivo: serializer.fromJson<bool>(json['footerActivo']),
       isSynced: serializer.fromJson<bool>(json['isSynced']),
       updatedAt: serializer.fromJson<String>(json['updatedAt']),
@@ -8874,6 +8908,7 @@ class DatoEmpresaConfiguracion extends DataClass
       'footerTexto': serializer.toJson<String?>(footerTexto),
       'footerImagenPath': serializer.toJson<String?>(footerImagenPath),
       'textoSuave': serializer.toJson<bool>(textoSuave),
+      'validarDocumentos': serializer.toJson<bool>(validarDocumentos),
       'footerActivo': serializer.toJson<bool>(footerActivo),
       'isSynced': serializer.toJson<bool>(isSynced),
       'updatedAt': serializer.toJson<String>(updatedAt),
@@ -8902,6 +8937,7 @@ class DatoEmpresaConfiguracion extends DataClass
     Value<String?> footerTexto = const Value.absent(),
     Value<String?> footerImagenPath = const Value.absent(),
     bool? textoSuave,
+    bool? validarDocumentos,
     bool? footerActivo,
     bool? isSynced,
     String? updatedAt,
@@ -8951,6 +8987,7 @@ class DatoEmpresaConfiguracion extends DataClass
         ? footerImagenPath.value
         : this.footerImagenPath,
     textoSuave: textoSuave ?? this.textoSuave,
+    validarDocumentos: validarDocumentos ?? this.validarDocumentos,
     footerActivo: footerActivo ?? this.footerActivo,
     isSynced: isSynced ?? this.isSynced,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -9014,6 +9051,9 @@ class DatoEmpresaConfiguracion extends DataClass
       textoSuave: data.textoSuave.present
           ? data.textoSuave.value
           : this.textoSuave,
+      validarDocumentos: data.validarDocumentos.present
+          ? data.validarDocumentos.value
+          : this.validarDocumentos,
       footerActivo: data.footerActivo.present
           ? data.footerActivo.value
           : this.footerActivo,
@@ -9046,6 +9086,7 @@ class DatoEmpresaConfiguracion extends DataClass
           ..write('footerTexto: $footerTexto, ')
           ..write('footerImagenPath: $footerImagenPath, ')
           ..write('textoSuave: $textoSuave, ')
+          ..write('validarDocumentos: $validarDocumentos, ')
           ..write('footerActivo: $footerActivo, ')
           ..write('isSynced: $isSynced, ')
           ..write('updatedAt: $updatedAt')
@@ -9076,6 +9117,7 @@ class DatoEmpresaConfiguracion extends DataClass
     footerTexto,
     footerImagenPath,
     textoSuave,
+    validarDocumentos,
     footerActivo,
     isSynced,
     updatedAt,
@@ -9105,6 +9147,7 @@ class DatoEmpresaConfiguracion extends DataClass
           other.footerTexto == this.footerTexto &&
           other.footerImagenPath == this.footerImagenPath &&
           other.textoSuave == this.textoSuave &&
+          other.validarDocumentos == this.validarDocumentos &&
           other.footerActivo == this.footerActivo &&
           other.isSynced == this.isSynced &&
           other.updatedAt == this.updatedAt);
@@ -9133,6 +9176,7 @@ class DatosEmpresaConfiguracionCompanion
   final Value<String?> footerTexto;
   final Value<String?> footerImagenPath;
   final Value<bool> textoSuave;
+  final Value<bool> validarDocumentos;
   final Value<bool> footerActivo;
   final Value<bool> isSynced;
   final Value<String> updatedAt;
@@ -9158,6 +9202,7 @@ class DatosEmpresaConfiguracionCompanion
     this.footerTexto = const Value.absent(),
     this.footerImagenPath = const Value.absent(),
     this.textoSuave = const Value.absent(),
+    this.validarDocumentos = const Value.absent(),
     this.footerActivo = const Value.absent(),
     this.isSynced = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -9184,6 +9229,7 @@ class DatosEmpresaConfiguracionCompanion
     this.footerTexto = const Value.absent(),
     this.footerImagenPath = const Value.absent(),
     this.textoSuave = const Value.absent(),
+    this.validarDocumentos = const Value.absent(),
     this.footerActivo = const Value.absent(),
     this.isSynced = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -9212,6 +9258,7 @@ class DatosEmpresaConfiguracionCompanion
     Expression<String>? footerTexto,
     Expression<String>? footerImagenPath,
     Expression<bool>? textoSuave,
+    Expression<bool>? validarDocumentos,
     Expression<bool>? footerActivo,
     Expression<bool>? isSynced,
     Expression<String>? updatedAt,
@@ -9241,6 +9288,7 @@ class DatosEmpresaConfiguracionCompanion
       if (footerTexto != null) 'footer_texto': footerTexto,
       if (footerImagenPath != null) 'footer_imagen_path': footerImagenPath,
       if (textoSuave != null) 'texto_suave': textoSuave,
+      if (validarDocumentos != null) 'validar_documentos': validarDocumentos,
       if (footerActivo != null) 'footer_activo': footerActivo,
       if (isSynced != null) 'is_synced': isSynced,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -9269,6 +9317,7 @@ class DatosEmpresaConfiguracionCompanion
     Value<String?>? footerTexto,
     Value<String?>? footerImagenPath,
     Value<bool>? textoSuave,
+    Value<bool>? validarDocumentos,
     Value<bool>? footerActivo,
     Value<bool>? isSynced,
     Value<String>? updatedAt,
@@ -9296,6 +9345,7 @@ class DatosEmpresaConfiguracionCompanion
       footerTexto: footerTexto ?? this.footerTexto,
       footerImagenPath: footerImagenPath ?? this.footerImagenPath,
       textoSuave: textoSuave ?? this.textoSuave,
+      validarDocumentos: validarDocumentos ?? this.validarDocumentos,
       footerActivo: footerActivo ?? this.footerActivo,
       isSynced: isSynced ?? this.isSynced,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -9374,6 +9424,9 @@ class DatosEmpresaConfiguracionCompanion
     if (textoSuave.present) {
       map['texto_suave'] = Variable<bool>(textoSuave.value);
     }
+    if (validarDocumentos.present) {
+      map['validar_documentos'] = Variable<bool>(validarDocumentos.value);
+    }
     if (footerActivo.present) {
       map['footer_activo'] = Variable<bool>(footerActivo.value);
     }
@@ -9410,6 +9463,7 @@ class DatosEmpresaConfiguracionCompanion
           ..write('footerTexto: $footerTexto, ')
           ..write('footerImagenPath: $footerImagenPath, ')
           ..write('textoSuave: $textoSuave, ')
+          ..write('validarDocumentos: $validarDocumentos, ')
           ..write('footerActivo: $footerActivo, ')
           ..write('isSynced: $isSynced, ')
           ..write('updatedAt: $updatedAt')
@@ -17796,6 +17850,7 @@ typedef $$DatosEmpresaConfiguracionTableCreateCompanionBuilder =
       Value<String?> footerTexto,
       Value<String?> footerImagenPath,
       Value<bool> textoSuave,
+      Value<bool> validarDocumentos,
       Value<bool> footerActivo,
       Value<bool> isSynced,
       Value<String> updatedAt,
@@ -17823,6 +17878,7 @@ typedef $$DatosEmpresaConfiguracionTableUpdateCompanionBuilder =
       Value<String?> footerTexto,
       Value<String?> footerImagenPath,
       Value<bool> textoSuave,
+      Value<bool> validarDocumentos,
       Value<bool> footerActivo,
       Value<bool> isSynced,
       Value<String> updatedAt,
@@ -17939,6 +17995,11 @@ class $$DatosEmpresaConfiguracionTableFilterComposer
 
   ColumnFilters<bool> get textoSuave => $composableBuilder(
     column: $table.textoSuave,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get validarDocumentos => $composableBuilder(
+    column: $table.validarDocumentos,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -18072,6 +18133,11 @@ class $$DatosEmpresaConfiguracionTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get validarDocumentos => $composableBuilder(
+    column: $table.validarDocumentos,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get footerActivo => $composableBuilder(
     column: $table.footerActivo,
     builder: (column) => ColumnOrderings(column),
@@ -18194,6 +18260,11 @@ class $$DatosEmpresaConfiguracionTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<bool> get validarDocumentos => $composableBuilder(
+    column: $table.validarDocumentos,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<bool> get footerActivo => $composableBuilder(
     column: $table.footerActivo,
     builder: (column) => column,
@@ -18273,6 +18344,7 @@ class $$DatosEmpresaConfiguracionTableTableManager
                 Value<String?> footerTexto = const Value.absent(),
                 Value<String?> footerImagenPath = const Value.absent(),
                 Value<bool> textoSuave = const Value.absent(),
+                Value<bool> validarDocumentos = const Value.absent(),
                 Value<bool> footerActivo = const Value.absent(),
                 Value<bool> isSynced = const Value.absent(),
                 Value<String> updatedAt = const Value.absent(),
@@ -18298,6 +18370,7 @@ class $$DatosEmpresaConfiguracionTableTableManager
                 footerTexto: footerTexto,
                 footerImagenPath: footerImagenPath,
                 textoSuave: textoSuave,
+                validarDocumentos: validarDocumentos,
                 footerActivo: footerActivo,
                 isSynced: isSynced,
                 updatedAt: updatedAt,
@@ -18325,6 +18398,7 @@ class $$DatosEmpresaConfiguracionTableTableManager
                 Value<String?> footerTexto = const Value.absent(),
                 Value<String?> footerImagenPath = const Value.absent(),
                 Value<bool> textoSuave = const Value.absent(),
+                Value<bool> validarDocumentos = const Value.absent(),
                 Value<bool> footerActivo = const Value.absent(),
                 Value<bool> isSynced = const Value.absent(),
                 Value<String> updatedAt = const Value.absent(),
@@ -18350,6 +18424,7 @@ class $$DatosEmpresaConfiguracionTableTableManager
                 footerTexto: footerTexto,
                 footerImagenPath: footerImagenPath,
                 textoSuave: textoSuave,
+                validarDocumentos: validarDocumentos,
                 footerActivo: footerActivo,
                 isSynced: isSynced,
                 updatedAt: updatedAt,

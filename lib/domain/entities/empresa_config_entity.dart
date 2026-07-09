@@ -21,6 +21,7 @@
   final String? footerImagenPath;
   final bool footerActivo;
   final bool textoSuave;
+  final bool validarDocumentos;
   final bool isSynced;
   final DateTime? updatedAt;
 
@@ -47,6 +48,7 @@
     this.footerImagenPath,
     this.footerActivo = true,
     this.textoSuave = true,
+    this.validarDocumentos = true,
     this.isSynced = false,
     this.updatedAt,
   });
@@ -74,6 +76,7 @@
     String? footerImagenPath,
     bool? footerActivo,
     bool? textoSuave,
+    bool? validarDocumentos,
     bool? isSynced,
     DateTime? updatedAt,
   }) =>
@@ -100,6 +103,7 @@
         footerImagenPath: footerImagenPath ?? this.footerImagenPath,
         footerActivo: footerActivo ?? this.footerActivo,
         textoSuave: textoSuave ?? this.textoSuave,
+        validarDocumentos: validarDocumentos ?? this.validarDocumentos,
         isSynced: isSynced ?? this.isSynced,
         updatedAt: updatedAt ?? this.updatedAt,
       );

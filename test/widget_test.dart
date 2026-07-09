@@ -34,6 +34,7 @@ void main() {
 
     test('RUC empresa privada valida', () {
       expect(Validators.validarRuc('1790011674001'), isNull);
+      expect(Validators.validarRuc('1291730287001'), isNull);
     });
 
     test('Pasaporte valido', () {

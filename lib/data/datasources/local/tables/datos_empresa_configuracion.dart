@@ -23,6 +23,7 @@ class DatosEmpresaConfiguracion extends Table {
   TextColumn get footerTexto => text().nullable()();
   TextColumn get footerImagenPath => text().nullable()();
   BoolColumn get textoSuave => boolean().withDefault(const Constant(true))();
+  BoolColumn get validarDocumentos => boolean().withDefault(const Constant(true))();
   BoolColumn get footerActivo => boolean().withDefault(const Constant(true))();
   BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
   TextColumn get updatedAt => text().clientDefault(() => DateTime.now().toIso8601String())();

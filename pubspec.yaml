@@ -1,7 +1,7 @@
 name: servitec
 description: Herramienta empresarial para tecnicos de campo - Inspecciones e Informes Tecnicos
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ^3.12.2

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../datasources/local/servitec_database.dart';
 import '../../injection/dependency_injection.dart';
 import '../../domain/entities/entities.dart';
+import '../../core/utils/validators.dart';
 
 class EmpresaConfigRepository {
   final ServiTecDatabase _db;
@@ -12,6 +13,7 @@ class EmpresaConfigRepository {
   Future<EmpresaConfigEntity?> getConfig() async {
     final c = await _db.empresaConfigDao.getConfig();
     if (c == null) return null;
+    Validators.validacionActiva = c.validarDocumentos;
     return EmpresaConfigEntity(
       id: c.id,
       idGlobal: c.idGlobal,
@@ -35,6 +37,7 @@ class EmpresaConfigRepository {
       footerImagenPath: c.footerImagenPath,
       footerActivo: c.footerActivo,
       textoSuave: c.textoSuave,
+      validarDocumentos: c.validarDocumentos,
       isSynced: c.isSynced,
     );
   }
@@ -65,6 +68,7 @@ class EmpresaConfigRepository {
           footerImagenPath: Value(config.footerImagenPath),
           footerActivo: Value(config.footerActivo),
           textoSuave: Value(config.textoSuave),
+          validarDocumentos: Value(config.validarDocumentos),
         ),
       );
     } else {
@@ -89,6 +93,7 @@ class EmpresaConfigRepository {
         footerImagenPath: Value(config.footerImagenPath),
         footerActivo: config.footerActivo,
         textoSuave: config.textoSuave,
+        validarDocumentos: config.validarDocumentos,
         updatedAt: DateTime.now().toIso8601String(),
       ));
       return existing.id;

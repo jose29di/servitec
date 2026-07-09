@@ -9,6 +9,8 @@ import '../constants/app_constants.dart';
 class Validators {
   Validators._();
 
+  static bool validacionActiva = true;
+
   // === DOCUMENTOS ===
 
   /// Valida un RUC ecuatoriano (13 digitos).
@@ -16,6 +18,7 @@ class Validators {
   /// - Entidad publica (3er digito = 6): modulo 11, pesos [3,2,7,6,5,4,3,2]
   /// - Empresa privada/extranjera (3er digito = 9): modulo 11, pesos [4,3,2,7,6,5,4,3]
   static String? validarRuc(String? value) {
+    if (!validacionActiva) return null;
     if (value == null || value.isEmpty) {
       return 'El RUC es obligatorio';
     }
@@ -42,8 +45,8 @@ class Validators {
         return 'RUC invalido (digito verificador incorrecto)';
       }
     } else if (tercerDigito == 9) {
-      // Empresa privada/extranjera: modulo 11, pesos [4,3,2,7,6,5,4,3]
-      if (!_validarModulo11(value, const [4, 3, 2, 7, 6, 5, 4, 3])) {
+      // Empresa privada/extranjera: modulo 11, pesos [4,3,2,7,6,5,4,3,2] sobre 9 digitos
+      if (!_validarModulo11(value, const [4, 3, 2, 7, 6, 5, 4, 3, 2])) {
         return 'RUC invalido (digito verificador incorrecto)';
       }
     } else {
@@ -54,7 +57,9 @@ class Validators {
   }
 
   /// Valida una cedula ecuatoriana (10 digitos).
+  /// El tercer digito debe ser 0-5 (persona natural).
   static String? validarCedula(String? value) {
+    if (!validacionActiva) return null;
     if (value == null || value.isEmpty) {
       return 'La cedula es obligatoria';
     }
@@ -64,6 +69,10 @@ class Validators {
     if (!_validarProvincia(value.substring(0, 2))) {
       return 'Provincia invalida en la cedula';
     }
+    final tercerDigito = int.parse(value[2]);
+    if (tercerDigito > 5) {
+      return 'Cedula invalida (tercer digito incorrecto)';
+    }
     if (!_validarModulo10(value)) {
       return 'Cedula invalida (digito verificador incorrecto)';
     }
@@ -72,6 +81,7 @@ class Validators {
 
   /// Valida un pasaporte (2-3 letras + 6-9 digitos).
   static String? validarPasaporte(String? value) {
+    if (!validacionActiva) return null;
     if (value == null || value.isEmpty) {
       return 'El pasaporte es obligatorio';
     }
@@ -119,14 +129,15 @@ class Validators {
   // === ALGORITMO MODULO 11 (RUC empresa publica/privada) ===
 
   static bool _validarModulo11(String digits, List<int> pesos) {
-    if (digits.length < 9) return false;
+    final verifierIndex = pesos.length;
+    if (digits.length <= verifierIndex) return false;
 
     int suma = 0;
     for (int i = 0; i < pesos.length; i++) {
       suma += int.parse(digits[i]) * pesos[i];
     }
 
-    final digitoVerificador = int.parse(digits[8]);
+    final digitoVerificador = int.parse(digits[verifierIndex]);
     int expected = 11 - (suma % 11);
     if (expected == 11) expected = 0;
 

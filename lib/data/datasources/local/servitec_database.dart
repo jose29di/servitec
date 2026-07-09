@@ -64,7 +64,7 @@ class ServiTecDatabase extends _$ServiTecDatabase {
   ServiTecDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -100,18 +100,17 @@ class ServiTecDatabase extends _$ServiTecDatabase {
             );
           }
           if (from < 7) {
-            await m.addColumn(datosEmpresaConfiguracion, datosEmpresaConfiguracion.colorPrimario);
-            await m.addColumn(datosEmpresaConfiguracion, datosEmpresaConfiguracion.colorSecundario);
-            await m.addColumn(datosEmpresaConfiguracion, datosEmpresaConfiguracion.footerTexto);
-            await m.addColumn(datosEmpresaConfiguracion, datosEmpresaConfiguracion.footerImagenPath);
-            await customStatement(
-              'ALTER TABLE datos_empresa_configuracion ADD COLUMN footer_activo INTEGER NOT NULL DEFAULT 1',
-            );
+            await _addColumnSafe('ALTER TABLE datos_empresa_configuracion ADD COLUMN color_primario TEXT');
+            await _addColumnSafe('ALTER TABLE datos_empresa_configuracion ADD COLUMN color_secundario TEXT');
+            await _addColumnSafe('ALTER TABLE datos_empresa_configuracion ADD COLUMN footer_texto TEXT');
+            await _addColumnSafe('ALTER TABLE datos_empresa_configuracion ADD COLUMN footer_imagen_path TEXT');
+            await _addColumnSafe('ALTER TABLE datos_empresa_configuracion ADD COLUMN footer_activo INTEGER NOT NULL DEFAULT 1');
           }
           if (from < 8) {
-            await customStatement(
-              'ALTER TABLE datos_empresa_configuracion ADD COLUMN texto_suave INTEGER NOT NULL DEFAULT 1',
-            );
+            await _addColumnSafe('ALTER TABLE datos_empresa_configuracion ADD COLUMN texto_suave INTEGER NOT NULL DEFAULT 1');
+          }
+          if (from < 9) {
+            await _addColumnSafe('ALTER TABLE datos_empresa_configuracion ADD COLUMN validar_documentos INTEGER NOT NULL DEFAULT 1');
           }
         },
         beforeOpen: (details) async {
@@ -123,6 +122,14 @@ class ServiTecDatabase extends _$ServiTecDatabase {
           await _seedInspeccionBanco();
         },
       );
+
+  Future<void> _addColumnSafe(String sql) async {
+    try {
+      await customStatement(sql);
+    } catch (_) {
+      // Column already exists — ignore
+    }
+  }
 
   Future<void> _seedInitialData() async {
     final actCount = await customSelect('SELECT COUNT(*) AS c FROM banco_actividades').getSingle();

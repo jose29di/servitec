@@ -52,6 +52,7 @@ class _EmpresaConfigScreenState extends ConsumerState<EmpresaConfigScreen> {
   String? _footerImagenPath;
   bool _footerActivo = true;
   bool _textoSuave = true;
+  bool _validarDocumentos = true;
 
   bool _isLoading = true;
   bool _isSaving = false;
@@ -84,6 +85,7 @@ class _EmpresaConfigScreenState extends ConsumerState<EmpresaConfigScreen> {
       _footerImagenPath = config.footerImagenPath;
       _footerActivo = config.footerActivo;
       _textoSuave = config.textoSuave;
+      _validarDocumentos = config.validarDocumentos;
     }
     if (mounted) setState(() => _isLoading = false);
   }
@@ -293,6 +295,14 @@ class _EmpresaConfigScreenState extends ConsumerState<EmpresaConfigScreen> {
                           subtitle: const Text('Aplica al reporte PDF'),
                           value: _textoSuave,
                           onChanged: (v) => setState(() => _textoSuave = v),
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                        SwitchListTile(
+                          title: const Text('Validar documentos (RUC, Cedula, Pasaporte)'),
+                          subtitle: const Text('Desactivar si necesita ingresar documentos sin validacion'),
+                          value: _validarDocumentos,
+                          onChanged: (v) => setState(() => _validarDocumentos = v),
                           dense: true,
                           contentPadding: EdgeInsets.zero,
                         ),
@@ -583,6 +593,7 @@ class _EmpresaConfigScreenState extends ConsumerState<EmpresaConfigScreen> {
         footerImagenPath: _footerImagenPath,
         footerActivo: _footerActivo,
         textoSuave: _textoSuave,
+        validarDocumentos: _validarDocumentos,
       );
       await repo.save(config);
 

@@ -1,7 +1,8 @@
 # ServiTec
 
 Herramienta empresarial para técnicos de campo — Inspecciones Eléctricas e Informes Técnicos PDF.  
-**Offline-first**, arquitectura limpia, optimizado para tablet Android.
+**Offline-first**, arquitectura limpia, optimizado para tablet Android.  
+**Versión:** 1.1.0+2 · **Schema DB:** v9
 
 ---
 
@@ -17,8 +18,6 @@ Toda la información se almacena localmente en SQLite y se sincroniza con **Turs
 ---
 
 ## Permisos
-
-La app solicita los siguientes permisos en Android:
 
 | Permiso | Uso |
 |---------|-----|
@@ -62,7 +61,7 @@ lib/
 │
 ├── data/
 │   ├── datasources/local/
-│   │   ├── servitec_database.dart       # Drift DB (15 tablas, 13 DAOs, schema v8)
+│   │   ├── servitec_database.dart       # Drift DB (15 tablas, 13 DAOs, schema v9)
 │   │   ├── tables/                      # Definiciones de tablas Drift
 │   │   └── daos/                        # Data Access Objects
 │   └── repositories/                    # 8 repositorios (Auth, Clientes, Informes, etc.)
@@ -115,96 +114,64 @@ lib/
 | 19 | PerfilTecnicoScreen | Datos del técnico (nombre, título, cédula, firma) |
 | 20 | ManualScreen | Manual de usuario completo |
 | 21 | AboutScreen | Acerca de / información del desarrollador |
-| 22 | SyncPreferencesScreen | Configuración de sync y conexión Turso |
-| 23 | - | Diálogos: firma digital, confirmaciones, etc. |
-| 24 | - | Bottom sheets: compartir/guardar/abrir PDF |
+| 22-24 | Diálogos | Firma digital, confirmaciones, bottom sheets PDF |
+
+---
+
+## Validación de Documentos Ecuatorianos
+
+| Tipo | Formato | Algoritmo | Detalle |
+|------|---------|-----------|---------|
+| RUC - Persona Natural | 13 dígitos, 3er dígito 0-5 | Mod-10 (Luhn) | Primeros 10 dígitos = cédula. Termina en 001 |
+| RUC - Entidad Pública | 13 dígitos, 3er dígito = 6 | Mod-11 | Pesos [3,2,7,6,5,4,3,2], verificador posición 9 |
+| RUC - Empresa Privada | 13 dígitos, 3er dígito = 9 | Mod-11 | Pesos [4,3,2,7,6,5,4,3,2], verificador posición 10 |
+| Cédula | 10 dígitos, 3er dígito 0-5 | Mod-10 (Luhn) | Provincia 01-24, tercer dígito ≤ 5 |
+| Pasaporte | 2-3 letras + 6-9 dígitos | Regex | `^[A-Za-z]{2,3}\d{6,9}$` |
+
+**Toggle en Configuración:** Se puede activar/desactivar la validación de documentos desde `Configuración > Personalización del Informe`.
 
 ---
 
 ## Plantillas de Informe
 
-### Levantamiento de Información
-- Actividades realizadas con observación
-- Preguntas de inspección (6 tipos: Si/No, Cumple/No Cumple, Numérico, Texto Libre, Selección, Foto Obligatoria)
-- Hallazgos y observaciones con fotos por actividad
-- Conclusiones y recomendaciones
-- Datos específicos dinámicos por tipo (Residencial/Comercial/Industrial)
+### Levantamiento de Información (5 secciones)
+1. Encabezado — Datos del cliente, técnico, informe
+2. Descripción de Actividad — Tabla de actividades + respuestas de inspección
+3. Hallazgos y Observaciones — Items enumerados (a, b, c...) con fotos
+4. Conclusiones y Recomendaciones — Lista numerada
+5. Datos Específicos — Tabla dinámica según tipo (Residencial/Comercial/Industrial)
 
-### Inspección SFV
-- Sistema propuesto (datos configurables)
-- Inspección técnica (campos dinámicos desde banco o personalizados)
-- Cargas a respaldar con potencia pico/nominal
-- Evidencias fotográficas
-- Conclusión técnica con factibilidad, adecuaciones y recomendaciones
-
----
-
-## Validación de Documentos
-
-| Tipo | Formato | Algoritmo |
-|------|---------|-----------|
-| RUC - Persona Natural | 13 dígitos, 3er dígito 0-5 | Mod-10 (Luhn) primeros 10 dígitos + termina 001 |
-| RUC - Entidad Pública | 13 dígitos, 3er dígito = 6 | Mod-11 pesos [3,2,7,6,5,4,3,2] |
-| RUC - Empresa Privada | 13 dígitos, 3er dígito = 9 | Mod-11 pesos [4,3,2,7,6,5,4,3] |
-| Cédula | 10 dígitos | Mod-10 (Luhn) con provincia 01-24 |
-| Pasaporte | 2-3 letras + 6-9 dígitos | Regex |
+### Inspección SFV (6 secciones)
+1. Datos Generales — Cliente, técnico, informe
+2. Sistema Propuesto — Datos configurables del sistema
+3. Inspección Técnica — Campos dinámicos (desde banco o personalizados)
+4. Cargas a Respaldar — Equipos con potencia pico/nominal + fotos
+5. Evidencias Fotográficas — Imágenes con descripción
+6. Conclusión Técnica — Factibilidad, adecuaciones, recomendaciones
 
 ---
 
-## PDF Generado
+## PDF Generado (A4)
 
-El informe PDF (A4) incluye:
+**Encabezado:** Nombre empresa + logo (centrado) + código informe
 
-**Encabezado de página:**
-- Nombre de empresa + logo (centrado) + código de informe
+**DATOS GENERALES** (3 columnas optimizadas): CLIENTE \| TÉCNICO \| INFORME
 
-**Sección DATOS GENERALES (3 columnas):**
-- CLIENTE: nombre, documento, dirección, teléfono, email
-- TÉCNICO: nombre, teléfono, email
-- INFORME: tipo, fechas, motivo, atendido por
+**Firmas:** Firma Técnico + Firma Cliente con nombres debajo
 
-**Levantamiento (5 secciones):**
-1. Encabezado del Informe
-2. Descripción de Actividad (tabla + respuestas)
-3. Hallazgos y Observaciones (con fotos)
-4. Conclusiones y Recomendaciones
-5. Datos Específicos (tabla dinámica)
+**Footer publicitario:** Texto + imagen (configurable, toggle activar/desactivar)
 
-**Inspección SFV (6 secciones):**
-1. Datos Generales
-2. Sistema Propuesto
-3. Inspección Técnica
-4. Cargas a Respaldar
-5. Evidencias Fotográficas
-6. Conclusión Técnica
-
-**Sección final:**
-- Firmas (técnico + cliente) con nombres
-- Publicidad / footer personalizado (texto + imagen, opcional)
-- Numeración de páginas
-
-**Personalización desde configuración:**
-- 5 temas de color predefinidos (Azul, Verde, Naranja, Burdeos, Gris)
-- Texto suave (grises para lectura profesional) — toggle
+**Personalización:**
+- 5 temas de color: Azul, Verde, Naranja, Burdeos, Gris
+- Campos editables para personalizar colores manualmente
+- Toggle "Texto suave" (grises para lectura profesional)
 - Logo de empresa en encabezado
-- Footer con texto + imagen (activar/desactivar)
+
+**Optimización de memoria:** Imágenes redimensionadas antes de incrustar (logo 200px, fotos 300px, firmas 400px) previniendo Out of Memory en dispositivos con RAM limitada.
 
 ---
 
-## Sincronización
-
-- **Motor bidireccional** con Turso (libSQL vía HTTP API v2/pipeline)
-- **Reglas:**
-  - Datos maestros (clientes, actividades, preguntas, empresa, bancos SFV): bidireccional
-  - Informes propios: upstream ONLY
-  - Informes de equipo: downstream text-only (sin fotos)
-- **Upload directo:** escanea tablas locales por registros no sincronizados, genera UUID si no tiene, sube vía upsert
-- **Turso Pipeline v2:** args en formato tipado `[{"type":"text","value":"..."}]`
-- **Manejo de errores:** violaciones UNIQUE/NOT NULL → registro marcado como sincronizado, errores reales → contador + detalles visibles en UI
-
----
-
-## Base de Datos (15 Tablas, Schema v8)
+## Base de Datos (15 Tablas, Schema v9)
 
 | Tabla | Propósito |
 |-------|-----------|
@@ -219,24 +186,46 @@ El informe PDF (A4) incluye:
 | `informes_tecnicos` | Informes (con tipo_plantilla, versionado) |
 | `informe_actividades_detalles` | Actividades por informe |
 | `informe_preguntas_respuestas` | Respuestas por informe |
-| `datos_empresa_configuracion` | Configuración empresa + personalización |
+| `datos_empresa_configuracion` | Config empresa + personalización (v9) |
 | `sync_preferences` | Preferencias de sincronización |
 | `cola_sincronizacion` | Cola de operaciones pendientes |
 | `informes_equipo_cache` | Cache de informes de equipo |
 
+### Schema Versions
+
+| v | Cambios |
+|---|---------|
+| 1 | 13 tablas iniciales |
+| 2 | `informes_tecnicos.atendido_por` |
+| 3 | `informes_tecnicos.tipo_plantilla`, `banco_evidencias_sfv`, `banco_cargas_sfv` |
+| 4 | `banco_inspeccion_sfv` |
+| 5 | `usuarios_tecnicos`: titulo, cedula, telefono, email, firma_path |
+| 6 | `usuarios_tecnicos.username` separado de `nombre` |
+| 7 | `datos_empresa_configuracion`: color_primario, color_secundario, footer_texto, footer_imagen_path, footer_activo |
+| 8 | `datos_empresa_configuracion.texto_suave` |
+| 9 | `datos_empresa_configuracion.validar_documentos` |
+
 ---
 
-## Datos Semilla
+## Datos Semilla (al instalar)
 
-Al instalar por primera vez se crean automáticamente:
+- 31 actividades de inspección eléctrica
+- 17 preguntas de verificación (Eléctrico + Seguridad)
+- 12 evidencias SFV predefinidas
+- 15 cargas SFV con valores pico/nominal
+- 39 campos de inspección SFV (dropdown + texto)
+- 1 cliente por defecto con 3 sucursales
+- 1 empresa por defecto con datos genéricos
 
-- **31 actividades** de inspección eléctrica
-- **17 preguntas** de verificación (Eléctrico + Seguridad)
-- **12 evidencias SFV** predefinidas
-- **15 cargas SFV** con valores pico/nominal
-- **39 campos de inspección SFV** (texto + dropdown)
-- **1 cliente por defecto** con 3 sucursales
-- **1 empresa por defecto** con datos genéricos
+---
+
+## Sincronización (Offline-first)
+
+- Motor bidireccional con Turso vía HTTP API v2/pipeline
+- **Upload directo:** escanea tablas por registros no sincronizados, genera UUID si no tiene
+- **Downstream:** datos maestros (clientes, bancos, empresa) + informes de equipo (text-only)
+- **Turso Pipeline v2:** args tipados `[{"type":"text","value":"..."}]`
+- **Manejo de errores:** UNIQUE/NOT NULL → skip + mark synced; errores reales → contador + "VER ERRORES"
 
 ---
 
@@ -244,15 +233,15 @@ Al instalar por primera vez se crean automáticamente:
 
 ```bash
 flutter pub get
-dart run build_runner build    # regenerar .g.dart
+dart run build_runner build
 flutter run
 ```
 
-### Release APK
+### Release
 
 ```bash
 flutter build apk --release
-# APK en: build/app/outputs/flutter-apk/app-release.apk
+# APK: build/app/outputs/flutter-apk/app-release.apk
 ```
 
 ### Pruebas
@@ -266,9 +255,9 @@ flutter analyze       # 0 issues
 
 ## Configuración de Turso
 
-1. Crear base de datos en [Turso](https://turso.tech)
-2. Obtener URL (formato `libsql://...`) y Token JWT
-3. En la app: `Menú > Sync` ingresar URL y Token
+1. Crear BD en [Turso](https://turso.tech)
+2. Obtener URL (`libsql://...`) y Token JWT
+3. En la app: Menú > Sync > ingresar URL y Token
 4. Probar conexión y guardar
 5. Al iniciar por primera vez se puede omitir ("usar sin conexión")
 
@@ -277,9 +266,3 @@ flutter analyze       # 0 issues
 ## Desarrollador
 
 **CodevNexus.tech** — Jose Luis Mejia Pluas
-
----
-
-## Licencia
-
-Propietario. Todos los derechos reservados.
