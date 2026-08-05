@@ -50,7 +50,7 @@ class _InformesListScreenState extends ConsumerState<InformesListScreen> {
                   data: (informes) {
                     final filtrados = _filtroTipo == 'Todos'
                         ? informes
-                        : informes.where((i) => i.tipoInforme == _filtroTipo).toList();
+                        : informes.where((i) => i.informe.tipoInforme == _filtroTipo).toList();
                     return filtrados.isEmpty
                         ? _buildEmptyState()
                         : _buildList(filtrados);
@@ -118,13 +118,19 @@ class _InformesListScreenState extends ConsumerState<InformesListScreen> {
         ),
       );
 
-  Widget _buildList(List<InformeEntity> informes) => ListView.builder(
+  Widget _buildList(List<({InformeEntity informe, String? nombreCliente, String? direccionSucursal})> informes) =>
+      ListView.builder(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         itemCount: informes.length,
         itemBuilder: (_, i) => _buildInformeCard(informes[i]),
       );
 
-  Widget _buildInformeCard(InformeEntity informe) => Card(
+  Widget _buildInformeCard(({InformeEntity informe, String? nombreCliente, String? direccionSucursal}) item) {
+    final informe = item.informe;
+    final nombreCliente = item.nombreCliente;
+    final direccionSucursal = item.direccionSucursal;
+
+    return Card(
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -186,6 +192,14 @@ class _InformesListScreenState extends ConsumerState<InformesListScreen> {
                             Text(
                                 'Atendio: ${informe.atendidoPor}',
                                 style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.secondary)),
+                          if (nombreCliente != null)
+                            Text(
+                                'Cliente: $nombreCliente',
+                                style: Theme.of(context).textTheme.bodySmall),
+                          if (direccionSucursal != null)
+                            Text(
+                                'Ubicacion: $direccionSucursal',
+                                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.textHint)),
                           const SizedBox(height: 4),
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -261,6 +275,8 @@ class _InformesListScreenState extends ConsumerState<InformesListScreen> {
           ),
         ),
       );
+
+  }
 
   Future<void> _confirmDelete(InformeEntity informe) async {
     final confirmed = await showDialog<bool>(
@@ -805,9 +821,34 @@ class _InformesListScreenState extends ConsumerState<InformesListScreen> {
 }
 
 final informesByTecnicoProvider =
-    FutureProvider.family<List<InformeEntity>, String>((ref, tecnicoId) async {
+    FutureProvider.family<List<({InformeEntity informe, String? nombreCliente, String? direccionSucursal})>, String>((ref, tecnicoId) async {
   final repo = ref.watch(informesRepositoryProvider);
-  return repo.getByTecnico(tecnicoId);
+  final informes = await repo.getByTecnico(tecnicoId);
+  if (informes.isEmpty) return [];
+
+  final clientesRepo = ref.watch(clientesRepositoryProvider);
+  final sucursalesRepo = ref.watch(sucursalesRepositoryProvider);
+
+  final clienteIds = informes.map((i) => i.clienteId).toSet().toList();
+  final sucursalIds = informes.map((i) => i.sucursalId).toSet().toList();
+
+  final clientes = <int, ClienteEntity>{};
+  final sucursales = <int, SucursalEntity>{};
+
+  for (final id in clienteIds) {
+    final c = await clientesRepo.getById(id);
+    if (c != null) clientes[id] = c;
+  }
+  for (final id in sucursalIds) {
+    final s = await sucursalesRepo.getById(id);
+    if (s != null) sucursales[id] = s;
+  }
+
+  return informes.map((i) => (
+    informe: i,
+    nombreCliente: clientes[i.clienteId]?.nombreCliente,
+    direccionSucursal: sucursales[i.sucursalId]?.direccion,
+  )).toList();
 });
 
 final currentUserProvider = FutureProvider<UsuarioEntity?>((ref) async {

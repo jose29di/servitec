@@ -14,6 +14,11 @@ class SucursalesRepository {
     return sucursales.map(_toEntity).toList();
   }
 
+  Future<SucursalEntity?> getById(int id) async {
+    final s = await _db.sucursalesDao.getById(id);
+    return s != null ? _toEntity(s) : null;
+  }
+
   Future<int> create(SucursalEntity sucursal) async {
     return _db.sucursalesDao.insertSucursal(
       SucursalesUbicacionesCompanion.insert(

@@ -22,18 +22,29 @@ class AboutScreen extends StatelessWidget {
               const SizedBox(height: 32),
               _buildSection(
                 context,
-                title: 'Acerca de ServiTec',
+                title: 'ServiTec',
                 body:
-                    'ServiTec es una aplicacion desarrollada para el registro y elaboracion de informes tecnicos en formato PDF, orientados a inspecciones electricas en sitio y proyectos fotovoltaicos.\n\n'
-                    'Permite organizar informacion tecnica, documentar observaciones, registrar evidencias y generar reportes claros para revision, control y seguimiento.',
+                    'Aplicacion offline-first para tecnicos de campo. Permite crear informes tecnicos de inspecciones electricas y sistemas fotovoltaicos en formato PDF profesional.\n\n'
+                    'Modos de trabajo:\n'
+                    '- 100% offline con SQLite local\n'
+                    '- Sincronizacion con Turso (libSQL) cuando hay internet\n\n'
+                    'Caracteristicas principales:\n'
+                    '- Dos plantillas: Levantamiento e Inspeccion SFV\n'
+                    '- Validacion de documentos ecuatorianos (RUC 3 tipos, Cedula, Pasaporte)\n'
+                    '- Fotos, firmas digitales, hallazgos, conclusiones\n'
+                    '- 5 temas de color + personalizacion del informe\n'
+                    '- Logo, footer publicitario, texto suave configurable\n'
+                    '- 39 campos de inspeccion SFV + 31 actividades + 17 preguntas\n'
+                    '- Sincronizacion bidireccional con equipo de trabajo',
               ),
               const SizedBox(height: 24),
               _buildSection(
                 context,
                 title: 'Desarrollador',
                 body:
+                    'CodevNexus.tech\n\n'
                     'Desarrollado por Jose Luis Mejia Pluas.\n'
-                    'CodevNexus es el nombre del proyecto personal asociado al desarrollo de esta aplicacion.',
+                    'Soluciones de software empresarial a medida.',
               ),
               const SizedBox(height: 24),
               _buildContactCard(context),
@@ -41,7 +52,7 @@ class AboutScreen extends StatelessWidget {
               _buildLicenseCard(context),
               const SizedBox(height: 24),
               Text(
-                '(c) 2026 Jose Luis Mejia Pluas. Todos los derechos reservados.',
+                '(c) 2026 CodevNexus.tech - Todos los derechos reservados.',
                 style: TextStyle(fontSize: 12, color: AppColors.textSecondary, fontStyle: FontStyle.italic),
                 textAlign: TextAlign.center,
               ),
@@ -81,7 +92,7 @@ class AboutScreen extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          'Version ${AppConstants.appVersion}',
+          'v${AppConstants.appVersion} · Schema v9',
           style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
         ),
       ],
@@ -204,7 +215,7 @@ class AboutScreen extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             const Text(
-              'Se concede derecho de uso personal de esta aplicacion exclusivamente al usuario autorizado Victor V. Monserrate, unicamente para su equipo asignado.\n\n'
+              'Se concede derecho de uso personal de esta aplicacion exclusivamente al usuario autorizado, unicamente para su equipo asignado.\n\n'
               'Queda prohibida su copia, distribucion, cesion, instalacion, transferencia o uso en otros equipos sin autorizacion expresa del autor.',
               style: TextStyle(fontSize: 13, height: 1.5),
             ),

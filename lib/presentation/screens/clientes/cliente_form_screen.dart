@@ -6,9 +6,11 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/hash_utils.dart';
 import '../../../core/utils/validators.dart';
+import 'package:uuid/uuid.dart';
 import '../../../domain/entities/entities.dart';
 import '../../../data/repositories/clientes_repository.dart';
 import '../../../data/repositories/sucursales_repository.dart';
+import '../informes/informes_list_screen.dart';
 
 class ClienteFormScreen extends ConsumerStatefulWidget {
   final ClienteEntity? cliente;
@@ -31,6 +33,7 @@ class _ClienteFormScreenState extends ConsumerState<ClienteFormScreen> {
 
   String _tipoDocumento = AppConstants.docRuc;
   String _tipoCliente = 'Residencial';
+  bool _sinDocumento = false;
   bool _isSaving = false;
   List<SucursalEntity> _sucursales = [];
 
@@ -48,6 +51,9 @@ class _ClienteFormScreenState extends ConsumerState<ClienteFormScreen> {
       _direccionController.text = c.direccionFiscal ?? '';
       _tipoDocumento = c.tipoDocumento;
       _tipoCliente = c.tipoCliente;
+      if (c.tipoDocumento == AppConstants.docSinDocumento) {
+        _sinDocumento = true;
+      }
       _loadSucursales();
     }
   }
@@ -89,8 +95,23 @@ class _ClienteFormScreenState extends ConsumerState<ClienteFormScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _buildTipoDocumentoSelector(),
-              const SizedBox(height: 16),
+              SwitchListTile(
+                title: const Text('Sin documento de identidad'),
+                subtitle: const Text(
+                    'Activar si no se conoce el RUC, cedula o pasaporte'),
+                value: _sinDocumento,
+                onChanged: (v) => setState(() {
+                  _sinDocumento = v;
+                  _documentoController.clear();
+                  if (!v) {
+                    _tipoDocumento = AppConstants.docRuc;
+                  }
+                }),
+              ),
+              if (!_sinDocumento) ...[
+                _buildTipoDocumentoSelector(),
+                const SizedBox(height: 16),
+              ],
               TextFormField(
                 controller: _nombreController,
                 decoration: const InputDecoration(
@@ -100,20 +121,23 @@ class _ClienteFormScreenState extends ConsumerState<ClienteFormScreen> {
                 validator: (v) =>
                     Validators.validarNombre(v, fieldName: 'Nombre'),
               ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _documentoController,
-                decoration: const InputDecoration(
-                  labelText: 'Numero de Documento',
-                  prefixIcon: Icon(Icons.badge),
+              if (!_sinDocumento) ...[
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _documentoController,
+                  decoration: const InputDecoration(
+                    labelText: 'Numero de Documento',
+                    prefixIcon: Icon(Icons.badge),
+                  ),
+                  inputFormatters: [
+                    if (_tipoDocumento == AppConstants.docRuc) Formatters.ruc(),
+                    if (_tipoDocumento == AppConstants.docCedula) Formatters.cedula(),
+                    if (_tipoDocumento == AppConstants.docPasaporte) Formatters.pasaporte(),
+                  ],
+                  validator: (v) =>
+                      Validators.validarDocumento(v, _tipoDocumento),
                 ),
-                inputFormatters: [
-                  if (_tipoDocumento == AppConstants.docRuc) Formatters.ruc(),
-                  if (_tipoDocumento == AppConstants.docCedula) Formatters.cedula(),
-                  if (_tipoDocumento == AppConstants.docPasaporte) Formatters.pasaporte(),
-                ],
-                validator: (v) => Validators.validarDocumento(v, _tipoDocumento),
-              ),
+              ],
               const SizedBox(height: 16),
               _buildTipoClienteSelector(),
               const SizedBox(height: 16),
@@ -201,8 +225,23 @@ class _ClienteFormScreenState extends ConsumerState<ClienteFormScreen> {
 
     try {
       final repo = ref.read(clientesRepositoryProvider);
-      final identificacionRuc = HashUtils.compositeKey(
-          _tipoDocumento, _documentoController.text.trim());
+
+      final String tipoDoc;
+      final String numDoc;
+      final String identificacionRuc;
+
+      if (_sinDocumento) {
+        tipoDoc = AppConstants.docSinDocumento;
+        numDoc = AppConstants.sinDocumentoPlaceholder;
+        identificacionRuc = (_isEditing && widget.cliente != null)
+            ? widget.cliente!.identificacionRuc
+            : HashUtils.compositeKey(
+                AppConstants.docSinDocumento, const Uuid().v4());
+      } else {
+        tipoDoc = _tipoDocumento;
+        numDoc = _documentoController.text.trim();
+        identificacionRuc = HashUtils.compositeKey(tipoDoc, numDoc);
+      }
 
       final existente = await repo.getByIdentificacion(identificacionRuc);
       if (existente != null && existente.id != widget.cliente?.id) {
@@ -221,8 +260,8 @@ class _ClienteFormScreenState extends ConsumerState<ClienteFormScreen> {
         id: widget.cliente?.id,
         idGlobal: widget.cliente?.idGlobal,
         nombreCliente: _nombreController.text.trim(),
-        tipoDocumento: _tipoDocumento,
-        numeroDocumento: _documentoController.text.trim(),
+        tipoDocumento: tipoDoc,
+        numeroDocumento: numDoc,
         identificacionRuc: identificacionRuc,
         tipoCliente: _tipoCliente,
         emailContacto: _emailController.text.trim().isEmpty
@@ -243,6 +282,7 @@ class _ClienteFormScreenState extends ConsumerState<ClienteFormScreen> {
       }
 
       if (mounted) {
+        ref.invalidate(informesByTecnicoProvider);
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -287,6 +327,7 @@ class _ClienteFormScreenState extends ConsumerState<ClienteFormScreen> {
           .read(clientesRepositoryProvider)
           .delete(widget.cliente!.id!);
       if (mounted) {
+        ref.invalidate(informesByTecnicoProvider);
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(

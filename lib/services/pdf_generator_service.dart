@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:path/path.dart' as p;
@@ -319,7 +319,7 @@ class PdfGeneratorService {
       ],
 
       // ===== SECCION 4: CARGAS A RESPALDAR =====
-      _buildSectionTitle('4. Cargas a Respaldar', primaryColor),
+      _buildSectionTitle('4. Mediciones de Carga', primaryColor),
       pw.SizedBox(height: 8),
       if (cargasAplican && cargas.isNotEmpty)
         _buildCargasTable(cargas, darkColor, fotoSize)
@@ -517,7 +517,9 @@ class PdfGeneratorService {
           ),
         );
       }
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('[PDF] Error al cargar foto widget $path: $e');
+    }
     return pw.Container(
       width: fotoSize,
       height: fotoSize,
@@ -588,10 +590,9 @@ class PdfGeneratorService {
     try {
       final file = File(path);
       if (!file.existsSync()) return null;
-      final bytes = file.readAsBytesSync();
-      if (bytes.length < 500 * 1024) return bytes;
-      return null;
-    } catch (_) {
+      return file.readAsBytesSync();
+    } catch (e) {
+      debugPrint('[PDF] Error al leer imagen $path: $e');
       return null;
     }
   }
@@ -838,7 +839,9 @@ class PdfGeneratorService {
                                   ),
                                 );
                               }
-                            } catch (_) {}
+    } catch (e) {
+      debugPrint('[PDF] Error al procesar foto $f: $e');
+    }
                             return pw.Container(
                               width: fotoSize,
                               height: fotoSize,

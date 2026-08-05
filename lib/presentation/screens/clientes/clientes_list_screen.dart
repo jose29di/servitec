@@ -2,6 +2,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_constants.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/responsive_helper.dart';
 import '../../../domain/entities/entities.dart';
@@ -131,7 +132,9 @@ class _ClientesListScreenState extends ConsumerState<ClientesListScreen> {
                           style: Theme.of(context).textTheme.titleMedium),
                       const SizedBox(height: 4),
                       Text(
-                        '${cliente.tipoDocumento}: ${cliente.numeroDocumento}',
+                        cliente.tipoDocumento == AppConstants.docSinDocumento
+                            ? 'Sin documento de identidad'
+                            : '${cliente.tipoDocumento}: ${cliente.numeroDocumento}',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                       const SizedBox(height: 2),

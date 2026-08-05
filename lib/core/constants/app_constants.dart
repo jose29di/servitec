@@ -33,6 +33,8 @@ class AppConstants {
   static const String docRuc = 'RUC';
   static const String docCedula = 'CEDULA';
   static const String docPasaporte = 'PASAPORTE';
+  static const String docSinDocumento = 'SIN_DOCUMENTO';
+  static const String sinDocumentoPlaceholder = '9999999999';
 
   // === TIPOS DE INFORME ===
   static const String informeResidencial = 'RESIDENCIAL';

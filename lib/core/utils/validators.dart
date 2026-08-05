@@ -97,6 +97,7 @@ class Validators {
       AppConstants.docRuc => validarRuc(value),
       AppConstants.docCedula => validarCedula(value),
       AppConstants.docPasaporte => validarPasaporte(value),
+      AppConstants.docSinDocumento => null,
       _ => 'Tipo de documento no reconocido',
     };
   }

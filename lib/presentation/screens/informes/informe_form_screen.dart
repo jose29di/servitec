@@ -3132,7 +3132,17 @@ class _InformeFormScreenState extends ConsumerState<InformeFormScreen> {
 
     final picker = ImagePicker();
     final xFile = await picker.pickImage(source: source, maxWidth: 1920, maxHeight: 1920, imageQuality: 85);
-    return xFile?.path;
+    if (xFile == null) return null;
+
+    final dir = await getApplicationDocumentsDirectory();
+    final fotosDir = Directory('${dir.path}/evidencias_fotos');
+    if (!await fotosDir.exists()) {
+      await fotosDir.create(recursive: true);
+    }
+    final fileName = '${DateTime.now().millisecondsSinceEpoch}_${xFile.path.split('/').last}';
+    final permPath = '${fotosDir.path}/$fileName';
+    await File(xFile.path).copy(permPath);
+    return permPath;
   }
 
   Future<void> _pickPhotoForHallazgo(_HallazgoItem item) async {

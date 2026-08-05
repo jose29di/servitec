@@ -2,7 +2,7 @@
 
 Herramienta empresarial para técnicos de campo — Inspecciones Eléctricas e Informes Técnicos PDF.  
 **Offline-first**, arquitectura limpia, optimizado para tablet Android.  
-**Versión:** 1.1.0+2 · **Schema DB:** v9
+**Versión:** 1.2.0+3 · **Schema DB:** v9
 
 ---
 
@@ -11,7 +11,7 @@ Herramienta empresarial para técnicos de campo — Inspecciones Eléctricas e I
 ServiTec permite a técnicos electricistas registrar inspecciones en sitio, documentar hallazgos con fotografías, responder checklists de verificación y generar informes técnicos profesionales en PDF. Soporta dos tipos de plantillas:
 
 - **Levantamiento de Información** — informe técnico general con actividades, preguntas de inspección, hallazgos y conclusiones
-- **Inspección SFV (Sistema Fotovoltaico)** — informe especializado con datos del sistema, cargas a respaldar, evidencias fotográficas, inspección técnica y conclusión de factibilidad
+- **Inspección SFV (Sistema Fotovoltaico)** — informe especializado con datos del sistema, mediciones de carga, evidencias fotográficas, inspección técnica y conclusión de factibilidad
 
 Toda la información se almacena localmente en SQLite y se sincroniza con **Turso** (libSQL) cuando hay conexión a internet.
 
@@ -31,7 +31,15 @@ Toda la información se almacena localmente en SQLite y se sincroniza con **Turs
 
 ---
 
-## Stack Tecnológico
+## Novedades v1.2.0
+
+- **Cliente sin identificación** — toggle en formulario de cliente permite crear sin RUC/Cédula/Pasaporte cuando se desconoce el documento
+- **Fotos en almacenamiento permanente** — las fotos de evidencias se copian a `evidencias_fotos/` dentro del directorio de la app, ya no dependen del cache temporal del ImagePicker
+- **Corrección de imágenes en PDF** — eliminado bug que descartaba fotos >= 500 KB; ahora todas las imágenes se renderizan en el informe
+- **Nombre del cliente en lista de informes** — cada tarjeta muestra `Cliente: {nombre}` y `Ubicacion: {direccion sucursal}` sin necesidad de entrar al detalle
+- **PDF: "Cargas a Respaldar" renombrado a "Mediciones de Carga"**
+
+---
 
 | Capa | Tecnología |
 |------|-----------|
@@ -44,6 +52,28 @@ Toda la información se almacena localmente en SQLite y se sincroniza con **Turs
 | Sharing | `share_plus` 13.2 |
 | Almacenamiento Seguro | `flutter_secure_storage` 10.3 |
 | UUID | `uuid` 4.5 |
+
+---
+
+## Screenshots
+
+Las capturas de pantalla deben guardarse en la carpeta `screenshots/` con los siguientes nombres:
+
+| Archivo | Descripcion |
+|---------|------------|
+| `01-login.jpeg` | Pantalla de inicio de sesion |
+| `02-menu.jpeg` | Menu principal (HomeScreen) |
+| `03-lista-informes.jpeg` | Lista de informes tecnicos con cliente y ubicacion |
+| `04-formulario-informe.jpeg` | Formulario de creacion/edicion de informe |
+| `05-pdf-generado.jpeg` | PDF generado (vista previa) |
+| `06-lista-clientes.jpeg` | Lista de clientes con busqueda |
+| `07-sin-documento.jpeg` | Cliente creado sin documento de identidad |
+
+```markdown
+![Login](screenshots/01-login.jpeg)
+![Menu](screenshots/02-menu.jpeg)
+![Informes](screenshots/03-lista-informes.jpeg)
+```
 
 ---
 
@@ -145,7 +175,7 @@ lib/
 1. Datos Generales — Cliente, técnico, informe
 2. Sistema Propuesto — Datos configurables del sistema
 3. Inspección Técnica — Campos dinámicos (desde banco o personalizados)
-4. Cargas a Respaldar — Equipos con potencia pico/nominal + fotos
+4. Mediciones de Carga — Equipos con potencia pico/nominal + fotos
 5. Evidencias Fotográficas — Imágenes con descripción
 6. Conclusión Técnica — Factibilidad, adecuaciones, recomendaciones
 
