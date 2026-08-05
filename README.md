@@ -69,11 +69,9 @@ Las capturas de pantalla deben guardarse en la carpeta `screenshots/` con los si
 | `06-lista-clientes.jpeg` | Lista de clientes con busqueda |
 | `07-sin-documento.jpeg` | Cliente creado sin documento de identidad |
 
-```markdown
 ![Login](screenshots/01-login.jpeg)
 ![Menu](screenshots/02-menu.jpeg)
 ![Informes](screenshots/03-lista-informes.jpeg)
-```
 
 ---
 
